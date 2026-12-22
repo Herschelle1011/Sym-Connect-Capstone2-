@@ -31,6 +31,7 @@ namespace Sym_Connect__Capstone2_.Data
         public DbSet<EvaluationQuestion> EvaluationQuestions { get; set; }
 
         public DbSet<Attendance> Attendances { get; set; }
+
         public DbSet<Event> Events { get; set; }
         public DbSet<EventGroup> EventGroups { get; set; }
         public DbSet<EvaluationSubmission> EvaluationSubmissions { get; set; }

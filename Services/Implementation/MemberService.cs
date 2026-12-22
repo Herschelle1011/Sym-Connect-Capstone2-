@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.CodeAnalysis.Elfie.Model.Index;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Identity.Client;
 using Sym_Connect__Capstone2_.Data;
@@ -430,6 +431,7 @@ namespace Sym_Connect__Capstone2_.Services.Implementation
                 .Where(m => m.MemberId == id)
                 .Select(m => new MemberDetailsViewModel
                 {
+                    memberId = m.MemberId,
                     FullName = m.FullName,
                     BirthDate = m.BirthDate,
                     Gender = m.Gender,
@@ -775,6 +777,54 @@ namespace Sym_Connect__Capstone2_.Services.Implementation
                 Message = "Member archived successfully. Their account has been disabled."
             };
         }
+
+        public async Task<MemberAttendanceRateViewModel?> AttendanceRate(int memberId)
+        {
+            var Specificmember = await _context.Members.FirstOrDefaultAsync(e => e.IsArchive == false && e.MemberId == memberId);
+
+            if (Specificmember == null) return null;
+
+            var attendance = await _context.Attendances
+                .Include(me => me.Member)
+                .Where(e => e.MemberId == memberId).ToListAsync();
+
+            var member = attendance.FirstOrDefault();
+           
+            
+            if (!attendance.Any()) return new MemberAttendanceRateViewModel {
+                FullName = member.Member.FullName,
+                memberId = member.MemberId,
+                PresentCount = 0,
+                LateCount = 0,
+                AbsentsCount = 0,
+                Percentage = 0,
+                Total = 0
+            };
+
+            int presentCount = attendance.Count(e => e.Status == "Present");
+            int LateCount = attendance.Count(e => e.Status == "Late");
+            int AbsentCount = attendance.Count(e => e.Status == "Absent");
+
+            int total = presentCount + LateCount + AbsentCount;
+            if (total == 0) return null;
+            double Rate = ((double)presentCount + LateCount)/ total * 100;
+
+                var vm = new MemberAttendanceRateViewModel
+                {
+                    FullName = member.Member.FullName,
+                    memberId = member.MemberId,
+                    PresentCount = presentCount,
+                    LateCount = LateCount,
+                    AbsentsCount = AbsentCount,
+                    Percentage = Rate,
+                    Total = total
+                };
+                return vm;
+            
+
+
+        }
+
 
         public async Task<ArchivedMemberDetailsViewModel?> GetArchivedDetailsAsync(int id)
         {

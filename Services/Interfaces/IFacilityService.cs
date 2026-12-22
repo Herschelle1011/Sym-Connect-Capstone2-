@@ -15,6 +15,7 @@ namespace Sym_Connect__Capstone2_.Services.Interfaces
         Task<OperationalResult> CreateFacilityAsync(CreateFacilityViewModel vm);
         Task<OperationalResult> UpdateFacilityAsync(EditFacilityViewModel vm);
         Task<OperationalResult> SetStatusAsync(int id, FacilityStatus status);
+        Task<List<FacilityListViewModel>> GetFacilityOptionsAsync();
         Task<OperationalResult> ArchiveFacilityAsync(int id);
         Task MaintenanceFacilityAsync(int id);
         Task<bool> FacilityNameExist(string name, int? excludeId = null);

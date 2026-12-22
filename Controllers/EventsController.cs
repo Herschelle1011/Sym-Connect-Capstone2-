@@ -182,7 +182,7 @@ public class EventsController : Controller
     public async Task<IActionResult> Index(int? year, int? month)
     {
         ViewBag.PendingRequestCount = await _eventService.GetPendingRequestCountAsync();
-        ViewBag.Facilities = await _facilityService.GetAllFacilitiesAsync();
+        ViewBag.Facilities = await _facilityService.GetFacilityOptionsAsync();
         ViewBag.Groups = await _groupService.GetAllGroupsAsync();
 
         ViewBag.UpcomingEvents = await _eventService.GetUpcomingEventsAsync(isAdmin: true, currentUserId: null);

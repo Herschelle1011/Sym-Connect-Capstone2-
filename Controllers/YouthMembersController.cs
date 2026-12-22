@@ -91,6 +91,17 @@ namespace Sym_Connect__Capstone2_.Controllers
             return View(getMemberDetails);
         }
 
+
+        public async Task<IActionResult> GetAttendanceRate(int memberId)
+        {
+            var g = await _memberService.AttendanceRate(memberId);
+            if (g == null)
+            {
+                return NotFound();
+            }
+
+            return PartialView("_AttendanceRateModal", g);
+        }
       
 
         // GET: YouthMembers/Create

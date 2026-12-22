@@ -50,8 +50,20 @@ namespace Sym_Connect__Capstone2_.Services
                 Overwrite = false  // don't overwrite — each photo is unique
             };
             var result = await _cloudinary.UploadAsync(uploadParams);
-            return result.Error == null ? result.SecureUrl.ToString() : null;
+            return result.Error == null ? result.SecureUrl.ToString() : null; 
+        }
 
+        public async Task<string> UploadEventPhotoAsync(IFormFile file, int eventId)
+        {
+            await using var stream = file.OpenReadStream();
+            var uploadParams = new ImageUploadParams
+            {
+                File = new FileDescription(file.FileName, stream),
+                PublicId = $"eventPhoto/{eventId}/{Guid.NewGuid()}", // organized folder
+                Overwrite = false  // don't overwrite — each photo is unique
+            };
+            var result = await _cloudinary.UploadAsync(uploadParams);
+            return result.Error == null ? result.SecureUrl.ToString() : null;
         }
 
     }

@@ -1,0 +1,27 @@
+﻿@model Sym_Connect__Capstone2_.ViewModels.Member.MemberAttendanceRateViewModel
+
+<h2>Attendance Report</h2>
+
+<dl class="row mb-0">
+
+    
+    <dt class="col-4">FullName</dt>
+    <dd class="col-8">@Model.FullName</dd>
+
+
+    <dt class="col-4">Present</dt>
+    <dd class="col-8">@Model.PresentCount</dd>
+
+
+    <dt class="col-4">Late</dt>
+    <dd class="col-8">@Model.LateCount</dd>
+
+
+    <dt class="col-4">Absents</dt>
+    <dd class="col-8">@Model.AbsentsCount</dd>
+
+
+
+    <dt class="col-4">Percentage</dt>
+    <dd class="col-8">@Model.Percentage.ToString("F2")%</dd>
+</dl>

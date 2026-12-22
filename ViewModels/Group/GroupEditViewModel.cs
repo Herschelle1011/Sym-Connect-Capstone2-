@@ -8,6 +8,7 @@ namespace Sym_Connect__Capstone2_.ViewModels.Group
         public int GroupId { get; set; }
         public string GroupName { get; set; } = string.Empty;
         public int? LeaderId { get; set; }
+        public int Limit { get; set; }
 
         public string? CurrentLeaderName { get; set; }
         public string? CurrentLeaderEmail { get; set; }

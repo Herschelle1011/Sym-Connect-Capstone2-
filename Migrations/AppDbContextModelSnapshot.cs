@@ -817,7 +817,13 @@ namespace Sym_Connect__Capstone2_.Migrations
                     b.Property<bool>("IsArchived")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("IsFull")
+                        .HasColumnType("bit");
+
                     b.Property<int?>("LeaderId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Limit")
                         .HasColumnType("int");
 
                     b.Property<string>("Status")
@@ -1107,6 +1113,67 @@ namespace Sym_Connect__Capstone2_.Migrations
                     b.HasKey("PositionId");
 
                     b.ToTable("positions");
+                });
+
+            modelBuilder.Entity("Sym_Connect__Capstone2_.Models.Practice.Donation", b =>
+                {
+                    b.Property<int>("donationId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("donationId"));
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime>("DonationDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Purpose")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("donationId");
+
+                    b.ToTable("Donations");
+                });
+
+            modelBuilder.Entity("Sym_Connect__Capstone2_.Models.Practice.EventPhotoGallery", b =>
+                {
+                    b.Property<int>("EventPhotoGalleryId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("EventPhotoGalleryId"));
+
+                    b.Property<int>("EventId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Photo")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("UploadedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UploadedByMember")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("caption")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("EventPhotoGalleryId");
+
+                    b.HasIndex("EventId");
+
+                    b.HasIndex("UploadedByMember");
+
+                    b.ToTable("EventPhotos");
                 });
 
             modelBuilder.Entity("Sym_Connect__Capstone2_.Models.User", b =>
@@ -1553,6 +1620,25 @@ namespace Sym_Connect__Capstone2_.Migrations
                         .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("PrefferedGroup");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Sym_Connect__Capstone2_.Models.Practice.EventPhotoGallery", b =>
+                {
+                    b.HasOne("Sym_Connect__Capstone2_.Models.EventModels.Event", "Event")
+                        .WithMany()
+                        .HasForeignKey("EventId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Sym_Connect__Capstone2_.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UploadedByMember")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Event");
 
                     b.Navigation("User");
                 });

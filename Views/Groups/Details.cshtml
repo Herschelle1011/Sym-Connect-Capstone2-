@@ -18,7 +18,7 @@
             <h1 class="group-title">@Model.GroupName</h1>
             <div class="member-count-badge">
                 <i class="ti ti-crown"></i>
-                <span class="count">@Model.TotalMembers</span>
+                <span class="count">@Model.TotalMembers / @Model.Limit</span>
                 <span class="label">members</span>
             </div>
             <div class="member-count-badge" style="background:#fff7ed; color:#c2410c;">
@@ -343,6 +343,7 @@
         <form method="post"
               asp-action="AddMemberToGroup"
               asp-controller="Groups"
+              class="modal-ajax-form"
               id="addMemberForm">
             @Html.AntiForgeryToken()
             <input type="hidden" name="groupId" value="@Model.GroupId" />

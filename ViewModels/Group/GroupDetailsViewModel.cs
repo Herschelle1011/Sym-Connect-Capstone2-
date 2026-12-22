@@ -12,6 +12,8 @@ namespace Sym_Connect__Capstone2_.ViewModels.Group
         public string LeaderContact { get; set; } = string.Empty;
         public int? LeaderId { get; set; }
         public string? PhotoUrl { get; set; }
+        public int Limit { get; set; }
+        public int MemberCount { get; set; }
 
         public DateTime? DateJoined { get; set; }
 

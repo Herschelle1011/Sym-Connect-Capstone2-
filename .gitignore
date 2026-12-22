@@ -362,3 +362,8 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+/Controllers/PracticeController.cs
+/Areas/Leader/Controllers/PracticeController.cs
+/Models/Enums/PracticeEnums.cs
+/Models/Practice/Donation.cs
+/Models/Practice/EventPhotoGallery.cs

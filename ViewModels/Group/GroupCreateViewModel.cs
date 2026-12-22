@@ -22,6 +22,9 @@ namespace Sym_Connect__Capstone2_.ViewModels.Group
         [Display(Name = "Leader")]
         public int? LeaderId { get; set; }
 
+        public int Limit { get; set; }
+
+
         public string? SelectedLeaderName { get; set; }
         public string? SelectedLeaderEmail { get; set; }
         public int? SelectedLeaderPoints { get; set; }

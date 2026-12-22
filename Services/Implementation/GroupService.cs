@@ -28,8 +28,8 @@ namespace Sym_Connect__Capstone2_.Services.Implementation
         }
 
         //GET ALL GROUPS
-         public async Task<List<GroupListViewModel>> GetAllGroupsAsync()
-      {
+        public async Task<List<GroupListViewModel>> GetAllGroupsAsync()
+        {
             var groups = await _context.Groups
                 .AsNoTracking()
                 .Where(g => !g.IsArchived)
@@ -40,15 +40,17 @@ namespace Sym_Connect__Capstone2_.Services.Implementation
                     LeaderName = g.Leader!.FullName ?? "N/A",
                     LeaderEmail = g.Leader!.User.Email ?? "Unverified",
                     Status = g.Status,
+                    Limit = g.Limit,
+                    IsFull = g.IsFull,
                     Members = g.GroupDetails.Select(e => new GroupMemberViewModel
                     {
                         FullName = e.Member != null ? e.Member.FullName.Trim() : "N/A"
                     }).ToList(),
                 }).ToListAsync();
             return groups;
-      }
+        }
 
-     
+
 
         //GET GROUP BY ID
         public async Task<GroupDetailsViewModel?> GetGroupByIdAsync(int id)
@@ -63,6 +65,7 @@ namespace Sym_Connect__Capstone2_.Services.Implementation
                     Description = g.Description,
                     Status = g.Status,
                     LeaderId = g.LeaderId,
+                    Limit = g.Limit,
                     PhotoUrl = g.Leader.User != null && !string.IsNullOrEmpty(g.Leader.User.ProfilePictureUrl)
                         ? g.Leader.User.ProfilePictureUrl
                         : "/images/default-avatar.png",
@@ -174,6 +177,7 @@ namespace Sym_Connect__Capstone2_.Services.Implementation
                 Description = vm.Description,
                 Status = vm.Status,
                 LeaderId = vm.LeaderId,
+                Limit = vm.Limit
             };
             _context.Groups.Add(newGroup);
             await _context.SaveChangesAsync();
@@ -182,8 +186,6 @@ namespace Sym_Connect__Capstone2_.Services.Implementation
             {
                 await AddLeaderRoleAsync(vm.LeaderId.Value);
             }
-
-
 
             return new OperationalResult { Success = true, Message = $"{newGroup.GroupName} created" };
 
@@ -204,12 +206,12 @@ namespace Sym_Connect__Capstone2_.Services.Implementation
             // New leader from the edit form
             int? newLeaderId = vm.LeaderId;
 
-
             ExistingGroup.GroupName = vm.GroupName;
             ExistingGroup.Description = vm.Description;
             ExistingGroup.Status = vm.Status;
+            ExistingGroup.Limit = vm.Limit;
             ExistingGroup.LeaderId = vm.LeaderId;
-            
+
 
             await _context.SaveChangesAsync();
 
@@ -244,12 +246,13 @@ namespace Sym_Connect__Capstone2_.Services.Implementation
             _context.GroupDetails.RemoveRange(groupMembers);
             getGroup.LeaderId = null;
             getGroup.Leader = null;
+            getGroup.IsFull = false;
             var announcements = await _context.Announcements
                .Where(a => a.GroupId == id)
                .ToListAsync();
 
             var members = await _context.Members.Where(e => e.PreferredGroupId == id).ToListAsync();
-            foreach(var preferredGroup in members)
+            foreach (var preferredGroup in members)
             {
                 preferredGroup.PreferredGroupId = null;
             }
@@ -286,7 +289,7 @@ namespace Sym_Connect__Capstone2_.Services.Implementation
 
 
         // ======== CHOOSE LEADERS ========= 
-        public async Task<List<MemberListViewModel>> GetAvailableLeadersAsync(string? search = null, int? currentGroupId = null ,int? excludeId = null)
+        public async Task<List<MemberListViewModel>> GetAvailableLeadersAsync(string? search = null, int? currentGroupId = null, int? excludeId = null)
         {
             var members = _context.Members.AsNoTracking()
                 .Where(m => m.ApplicationStatus == MembershipApplicationStatus.Approved && m.Status == "Active");
@@ -295,7 +298,7 @@ namespace Sym_Connect__Capstone2_.Services.Implementation
                 .Where(g => !g.IsArchived && (currentGroupId == null || g.GroupId != currentGroupId))
                 .Select(g => g.LeaderId)
                 .Where(id => id != null)
-                .ToListAsync();    
+                .ToListAsync();
 
             var membersInOtherGroups = await _context.GroupDetails
                 .Where(gd => currentGroupId == null || gd.GroupId != currentGroupId)
@@ -378,29 +381,41 @@ namespace Sym_Connect__Capstone2_.Services.Implementation
 
 
         // ADD MEMBER TO GROUP =======
-        public async Task<OperationalResult> AddMemberToGroupAsync(int groupId, int memberId)
+        public async Task<OperationalResult> AddMemberToGroupAsync(int groupId, List<int> memberId)
         {
-            var AlreadyExist = await _context.GroupDetails
-                
-                .AnyAsync(m => m.MemberId == memberId);
-            if (AlreadyExist)
-            {
-                return new OperationalResult { Success = false, Message = $"Member already exist" };
-            }
 
+            var mem = await _context.Members.Where(m => memberId.Contains(m.MemberId)).ToListAsync();
             var targetGroup = await _context.Groups.FindAsync(groupId);
-            if(targetGroup == null)
+            if (targetGroup == null)
             {
                 return new OperationalResult { Success = false, Message = "Group not found" };
             }
-            var group = new GroupDetails
+            var members = await _context.GroupDetails.CountAsync(e => e.GroupId == groupId);
+            
+            if (members >= targetGroup.Limit)
             {
-            GroupId = groupId,
-            MemberId = memberId
-            };
-
-                _context.GroupDetails.Add(group);
+                targetGroup.IsFull = true;
                 await _context.SaveChangesAsync();
+                return new OperationalResult { Success = false, Message = $"This group is already full" };
+            }
+            var counts = memberId.Count();
+            if (counts >= targetGroup.Limit)
+            {
+                return new OperationalResult { Success = false, Message = $"Can't add members that is more than the limit" };
+            }
+            foreach (var m in mem) {
+                
+                 
+                var group = new GroupDetails
+                {
+                    GroupId = groupId,
+                    MemberId = m.MemberId
+                };
+                _context.GroupDetails.Add(group);
+            }
+            
+
+            await _context.SaveChangesAsync();
                 return new OperationalResult { Success = true, Message = $"Member added to this {targetGroup.GroupName}" };
             
         }
@@ -413,7 +428,7 @@ namespace Sym_Connect__Capstone2_.Services.Implementation
         public async Task<OperationalResult> RemoveMemberFromGroupAsync(int groupId, int memberId)
         {
             
-            var groupDetail = await _context.GroupDetails
+            var groupDetail = await _context.GroupDetails.Include(e => e.Group)
                             .FirstOrDefaultAsync(g => g.GroupId == groupId && g.MemberId == memberId);
             if (groupDetail == null) return new OperationalResult { Success = false, Message = "Group not found" }; ;
 
@@ -422,6 +437,13 @@ namespace Sym_Connect__Capstone2_.Services.Implementation
             {
              return new OperationalResult { Success = false, Message = "Member not found" }; ;
             }
+
+            var remaining = await _context.GroupDetails
+                            .CountAsync(g => g.GroupId == groupId && g.MemberId == memberId);
+
+
+            groupDetail.Group.IsFull = remaining >= groupDetail.Group.Limit;
+            
 
             _context.GroupDetails.Remove(groupDetail);
             await _context.SaveChangesAsync();
@@ -443,6 +465,8 @@ namespace Sym_Connect__Capstone2_.Services.Implementation
 
             if (member.GroupId == groupId)
                 return new OperationalResult { Success = false, Message = $"{member.Member.FullName} is already in this group" };
+            if(Group.IsFull) return new OperationalResult { Success = false, Message = $"This group is already full!" };
+
             member.GroupId = groupId; 
             await _context.SaveChangesAsync();
 

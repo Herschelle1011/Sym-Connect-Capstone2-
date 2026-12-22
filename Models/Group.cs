@@ -24,9 +24,9 @@ namespace Sym_Connect__Capstone2_.Models
 
         //NAVIGATION PROPERTIES
         public Member? Leader { get; set; }
+        public int Limit { get; set; }
+        public bool IsFull { get; set; }
         public ICollection<GroupDetails> GroupDetails { get; set; } = new List<GroupDetails>();
-
-
 
     }
 }

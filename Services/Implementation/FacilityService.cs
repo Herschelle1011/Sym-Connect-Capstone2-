@@ -35,11 +35,28 @@ namespace Sym_Connect__Capstone2_.Services.Implementation
             };
         }
 
+        public async Task<List<FacilityListViewModel>> GetFacilityOptionsAsync()
+        {
+            return await _context.Facilities
+                .AsNoTracking()
+                .Where(f => f.IsArchived == false)
+                .Select(f => new FacilityListViewModel
+                {
+                    FacilityId = f.FacilityId,
+                    FacilityName = f.FacilityName,
+                    FacilityTypes = f.FacilityTypes,
+                    Status = f.Status,
+                    Capacity = f.Capacity
+                })
+                .ToListAsync();
+        }
+
         public async Task<List<FacilityListViewModel>> GetAllFacilitiesAsync()
         {
             var now = DateTime.Now;
             var facilities = await _context.Facilities
                 .AsNoTracking()
+                .AsSplitQuery()
                 .Where(f => f.IsArchived == false)
                 .Select(f => new FacilityListViewModel
                 {

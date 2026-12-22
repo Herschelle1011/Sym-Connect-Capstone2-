@@ -294,11 +294,19 @@
                                 <i class="ti ti-users"></i>
                             </div>
                             <span class="group-card-name">@item.GroupName</span>
+
                         </div>
+                        @if (item.IsFull)
+                        {
+                            <span class="group-status-badge status-badge-inactive">Full</span>
+
+                        }
+
                         @if (item.Status == "Active")
                         {
                             <span class="group-status-badge status-badge-active">Active</span>
                         }
+                        
                         else
                         {
                             <span class="group-status-badge status-badge-inactive">Inactive</span>
@@ -357,21 +365,5 @@
 
         @await Html.PartialAsync("_LeaderPickerModal")
 
-        <script>
-                document.querySelectorAll(".archive-group-btn").forEach(function(button) {
-
-                    button.addEventListener("click", function(event) {
-
-                        event.stopPropagation();
-
-                        const url = this.dataset.url;
-                        const title = this.dataset.title;
-                        const size = this.dataset.modalSize;
-
-                        openModal(title, url, size);
-                    });
-
-                });
-
-        </script>
+       
 }

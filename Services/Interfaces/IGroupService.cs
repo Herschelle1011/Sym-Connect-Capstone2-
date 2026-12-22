@@ -24,7 +24,7 @@ namespace Sym_Connect__Capstone2_.Services.Interfaces
         //LOAD ALL LEADERS
         Task<List<MemberListViewModel>> GetAvailableLeadersAsync(string? search = null, int? currentGroupId = null, int? excludeId = null);
        Task<List<MemberListViewModel>> GetAvailableMemberAsync(int groupId);
-       Task<OperationalResult> AddMemberToGroupAsync(int groupId, int memberId);
+       Task<OperationalResult> AddMemberToGroupAsync(int groupId, List<int> memberId);
 
         //CHECK IF A MEMEBR IS A LEADER OF A GROUP? 
         Task<bool> IsMemberALeaderAsync(int? memberId);

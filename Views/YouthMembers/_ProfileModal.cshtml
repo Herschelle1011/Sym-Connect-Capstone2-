@@ -12,6 +12,15 @@
         <span class="profile-status-badge @(Model.Status == "Active" ? "status-active" : "status-inactive")">
             @Model.Status
         </span>
+
+        @* <button type="button"
+                class="btn btn-sm btn-primary open-modal"
+                data-url="@Url.Action("GetAttendanceRate", "YouthMembers", new { area="", memberId = Model.memberId })"
+                data-title="Attendance Rate">
+            View Attendance Rate
+        </button> *@
+
+
     </div>
 
     <div class="profile-body">

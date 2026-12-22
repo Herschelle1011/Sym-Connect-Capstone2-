@@ -816,10 +816,6 @@ namespace Sym_Connect__Capstone2_.Services.Implementation
                                 .Where(eg => !vm.SelectedGroupIds.Contains(eg.GroupId)).ToList();
             //does selectedgroups selected by admin contains any groupId already in the list? 
 
-            // ---  DATE : 7/12/2026 ------ NAG LIBOG DIRI NGA PART BALIK DIRI ---- 
-            //things to keep in mind : vm.SelectedGroupIds list of INTS selected by admin -------
-            //ExpectedGroups is the object of <EventGroup> to loads object of groupId or EventId CHECK MODEL
-
 
             //select group that were not existed yet in selectedGroupIds ONLY SHOW notCurrentGroupIds
             var groupIdsToAdd = vm.SelectedGroupIds
@@ -850,7 +846,6 @@ namespace Sym_Connect__Capstone2_.Services.Implementation
 
             return new EditEventViewModel
             {
-
                 EventId = existingEvent.EventId,
                 EventTitle = existingEvent.EventTitle,
                 EventDescription = existingEvent.EventDescription ?? "N/A",
@@ -862,9 +857,6 @@ namespace Sym_Connect__Capstone2_.Services.Implementation
                 TimeOutScannerClosesTime = existingEvent.TimeOutScannerClosesOffset,
                 TimeInScannerOpenTime = existingEvent.TimeInScannerOpensOffset,
                 TimeOutScannerOpenTime = existingEvent.TimeOutScannerOpensOffset,
-
-
-
                 StartTime = existingEvent.StartTime,
                 EndTime = existingEvent.EndTime,
                 SelectedFacilityIds = existingEvent.ExpectedFacilities.Select(f => f.FacilityId).ToList(),
@@ -2007,11 +1999,7 @@ namespace Sym_Connect__Capstone2_.Services.Implementation
           );
          }
             return EventResult.Ok();
-
-
         }
-
-        // TODO: [AUTH MIGRATION] approvedByUserId is Members.MemberId (int) for now.
 
         public async Task<EventResult> RejectEventAsync(int eventId, string reason)
         {

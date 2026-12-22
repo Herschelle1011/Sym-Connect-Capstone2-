@@ -156,9 +156,9 @@
     <nav id="sidebar">
 
         <div class="sidebar-brand">
-            <img src="https://res.cloudinary.com/dxzmz62w4/image/upload/q_auto/f_auto/v1778759822/profiles/8f97c2e0-2fc4-46d0-a8ad-499b0f30e2c1.png"
-                 alt="SYM-Connect Logo"
-                 onerror="this.src='https://ui-avatars.com/api/?name=SYM&background=4a6cf7&color=fff&size=36'" />
+            <img id="sidebar-logo"
+                 src="https://res.cloudinary.com/dxzmz62w4/image/upload/q_auto/f_auto/v1778759822/profiles/8f97c2e0-2fc4-46d0-a8ad-499b0f30e2c1.png"
+                 alt="SYM-Connect Logo" />
 
             <div class="sidebar-brand-text">
                 <span class="sidebar-brand-name">SYM-Connect</span>
@@ -348,6 +348,8 @@
                 <i class="bi bi-folder2-open"></i>
                 <span class="nav-label">Media and Documents</span>
             </a>
+
+           
         </div>
 
         <div class="sidebar-divider"></div>
@@ -426,71 +428,13 @@
     <script src="~/js/admin/AddressScript.js" asp-append-version="true"></script>
         <script src="~/js/leader/Leader.js" asp-append-version="true"></script>
 
-
+    <script src="~/js/leader/layout.js" asp-append-version="true"></script>
 
 
 
 @await RenderSectionAsync("Scripts", required: false)
 
-    <script>
-        const sidebar = document.getElementById('sidebar');
-        const overlay = document.getElementById('sidebar-overlay');
-        const openBtn = document.getElementById('sidebar-toggle');
-        const closeBtn = document.getElementById('sidebar-close');
-
-        function openSidebar() {
-        sidebar.classList.add('show');
-        overlay.classList.add('show');
-        document.body.classList.add('sidebar-open');
-        }
-
-        function closeSidebar() {
-        sidebar.classList.remove('show');
-        overlay.classList.remove('show');
-        document.body.classList.remove('sidebar-open');
-        }
-
-        openBtn.addEventListener('click', openSidebar);
-        closeBtn.addEventListener('click', closeSidebar);
-        overlay.addEventListener('click', closeSidebar);
-
-        document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && sidebar.classList.contains('show')) closeSidebar();
-        });
-
-
-        function showToast(message, success) {
-        const container = document.querySelector('.toast-container');
-        const delay = 9000;
-
-        const toastEl = document.createElement('div');
-        toastEl.className = `toast app-toast align-items-center border-0 ${success ? 'toast-success' : 'toast-danger'}`;
-        toastEl.setAttribute('role', 'alert');
-        toastEl.setAttribute('aria-live', 'assertive');
-        toastEl.setAttribute('aria-atomic', 'true');
-        toastEl.setAttribute('data-bs-delay', delay);
-
-        const icon = success ? 'bi-check-circle-fill' : 'bi-x-circle-fill';
-
-        toastEl.innerHTML = `
-        <div class="toast-body-wrapper">
-        <i class="bi ${icon} toast-icon"></i>
-        <div class="toast-text">${message}</div>
-        <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
-        </div>
-        <div class="toast-progress" style="animation-duration: ${delay}ms;"></div>
-        `;
-
-        container.appendChild(toastEl);
-
-        const toast = new bootstrap.Toast(toastEl);
-        toast.show();
-
-        toastEl.addEventListener('hidden.bs.toast', () => toastEl.remove());
-        }
-
-    </script>
-
+    
     <partial name="_Modal" />
     <partial name="_AlertDialog" />
 

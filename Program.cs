@@ -21,10 +21,6 @@ using Microsoft.AspNetCore.HttpOverrides;
 
 
 
-
-
-
-
 var builder = WebApplication.CreateBuilder(args);
 
 
@@ -115,6 +111,8 @@ builder.Services.AddScoped<
 builder.Services.AddScoped<
     IEmailVerificationService,
     EmailVerificationService>();
+
+
 
 builder.Services.AddScoped<
     IActivityHistoryService,

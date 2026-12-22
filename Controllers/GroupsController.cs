@@ -69,11 +69,11 @@ namespace Sym_Connect__Capstone2_.Controllers
 
             if (!ModelState.IsValid)
             {
-                return PartialView("_CreateGroupForm", vm);
+                return Json(new { success = false});
             }
 
             var result = await _groupService.CreateGroupAsync(vm);
-            return Json(result);
+            return Json(new { success = result.Success, message = result.Message});
         }
 
         // GET: Groups/Edit/5 (kept as-is — note this loads an empty form, not the group's own data;
@@ -209,16 +209,11 @@ namespace Sym_Connect__Capstone2_.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> AddMemberToGroup(int groupId, List<int> memberIds)
         {
-            if (groupId == 0 || memberIds == null || !memberIds.Any())
-                return BadRequest();
+          
+                var lastResult = await _groupService.AddMemberToGroupAsync(groupId, memberIds);
+            
 
-            OperationalResult? lastResult = null;
-            foreach (var memberId in memberIds)
-            {
-                lastResult = await _groupService.AddMemberToGroupAsync(groupId, memberId);
-            }
-
-            return RedirectToAction(nameof(Details), new { id = groupId });
+            return Json(new { success = lastResult.Success, message = lastResult.Message});
         }
 
         // SEARCH MEMBERS

@@ -39,6 +39,7 @@ namespace Sym_Connect__Capstone2_.Models
         public string Country { get; set; } = "Philippines"; 
         public DateTime? BirthDate { get; set; }
 
+
         public string Address { get; set; } = string.Empty;
 
         [Required]

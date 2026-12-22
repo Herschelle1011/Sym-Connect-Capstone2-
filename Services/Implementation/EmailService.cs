@@ -1,12 +1,11 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using MailKit.Security;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
+using MimeKit;
 using Sym_Connect__Capstone2_.Areas.Member.ViewModels.Configuration;
 using Sym_Connect__Capstone2_.Data;
 using Sym_Connect__Capstone2_.Models;
-using MailKit.Net.Smtp;
-using MailKit.Security;
-using MimeKit;
 using Sym_Connect__Capstone2_.Models.Enums;
 using Sym_Connect__Capstone2_.Services.Interfaces;
 using Sym_Connect__Capstone2_.ViewModels.Emails;
@@ -38,36 +37,48 @@ namespace Sym_Connect__Capstone2_.Services.Implementation
             await SendEmailAsync(email, subject, body); 
         }
 
-        public async Task SendEmailAsync(string toEmail, string subject, string body)
+
+
+        public async Task SendEmailAsync(
+            string toEmail,
+            string subject,
+            string body)
         {
-            var mailMessage = new MailMessage();
+            var message = new MimeMessage();
 
-            mailMessage.From = new MailAddress(
-                _emailSettings.SenderEmail,
-                _emailSettings.SenderName
-                );
+            message.From.Add(new MailboxAddress(
+                _emailSettings.SenderName,
+                _emailSettings.SenderEmail
+            ));
 
-            mailMessage.To.Add(toEmail);
-            mailMessage.Subject = subject;
-            mailMessage.Body = body;
+            message.To.Add(MailboxAddress.Parse(toEmail));
 
-            mailMessage.IsBodyHtml = true;
+            message.Subject = subject;
 
-            using var smtpClient = new SmtpClient(
+            message.Body = new BodyBuilder
+            {
+                HtmlBody = body
+            }.ToMessageBody();
+
+            using var smtpClient = new MailKit.Net.Smtp.SmtpClient();
+
+            await smtpClient.ConnectAsync(
                 _emailSettings.SmtpServer,
-                _emailSettings.Port
+                _emailSettings.Port,
+                SecureSocketOptions.StartTls
             );
 
-            smtpClient.Credentials = new NetworkCredential(
+            await smtpClient.AuthenticateAsync(
                 _emailSettings.Username,
                 _emailSettings.Password
             );
 
-            smtpClient.EnableSsl = true;
+            await smtpClient.SendAsync(message);
 
-            await smtpClient.SendMailAsync(mailMessage);
-
+            await smtpClient.DisconnectAsync(true);
         }
+
+
 
         public async Task SendMembershipStatusEmailAsync(string email, string fullName, MembershipApplicationStatus status, string? reason = null)
         {

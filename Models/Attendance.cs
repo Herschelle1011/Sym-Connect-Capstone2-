@@ -26,7 +26,5 @@ namespace Sym_Connect__Capstone2_.Models
         //scanned by
         public string? ScannedByUserId { get; set; }
         public User? ScannedByUser { get; set; }
-
-   
     }
 }
